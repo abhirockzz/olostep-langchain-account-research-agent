@@ -2,6 +2,8 @@
 
 Describe the companies you're looking for in one line. The agent reads each company's website and rates how well it fits, with a reason and the pages it used.
 
+![The agent researching 11x, Laxis and Resend: it reads each company's site, rates the fit, and shows a results table with a full brief per company](docs/demo.gif)
+
 You can use it two ways:
 - **Let it find companies.** Give only the description. The agent searches the web for matching companies, then researches them.
 - **Bring your own list.** Give the description plus the domains you already have, one per line. The agent skips the search and researches those.
