@@ -1,0 +1,10 @@
+[project]
+name = "account-research"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "deepagents>=0.7.41",
+    "langchain-openai>=1.8.5",
+    "langchain[mcp]==1.5.2",  # MCPAdapter is beta: pinned to the version tested
+    "langgraph-cli[inmem]>=0.4.43",
+]
