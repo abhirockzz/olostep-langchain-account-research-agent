@@ -10,8 +10,6 @@ You can use it two ways:
 
 It's built with [LangChain Deep Agents](https://docs.langchain.com/oss/python/deepagents/overview), the [Olostep MCP server](https://github.com/olostep/olostep-mcp-server) for web data, and a React frontend that streams the agent's work as it happens.
 
-![How the account research agent works](docs/how-it-works.svg)
-
 For example, "Companies building AI agents that research sales prospects. They need live web data, so they could be Olostep customers." returns a table like this (shortened), with a brief per company and a CSV download:
 
 | Company | Fit | Why |
@@ -23,6 +21,8 @@ For example, "Companies building AI agents that research sales prospects. They n
 A language model makes each judgment, so a fit can differ between runs, most often between strong and possible. The reason and the sources show what it was based on.
 
 ## How it works
+
+![How the account research agent works](docs/how-it-works.svg)
 
 1. **Find companies.** If you don't give domains, the coordinator rewrites your description as the tagline those companies would put on their homepage, and runs one Olostep search. It keeps up to 5 results that are on a company's own site.
 2. **Research each company, in parallel.** A `company_researcher` subagent per company:
