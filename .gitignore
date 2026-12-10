@@ -5,3 +5,4 @@ __pycache__/
 .langgraph_api/
 node_modules/
 dist/
+.DS_Store
