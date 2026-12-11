@@ -21,7 +21,7 @@ from account_research.schema import Account, AccountList
 MODEL = os.environ.get("MODEL", "openai:gpt-6-luna")
 
 # Each agent gets only the Olostep tools it needs. The other MCP tools are left out
-# to keep the agents focused and save credits (see research/pipeline-tests.md).
+# to keep the agents focused and save credits.
 COORDINATOR_TOOLS = {"search_web"}  # find companies when the user gives no domains (15 credits)
 RESEARCHER_TOOLS = {"create_map", "scrape_website"}  # find and read a company's pages (1 credit each)
 

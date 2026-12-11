@@ -1,6 +1,6 @@
 """Prompts for the coordinator and the company_researcher subagent.
 
-The search and scrape guidance comes from tests of each Olostep step: see research/pipeline-tests.md.
+The search and scrape guidance comes from testing each Olostep step on its own.
 """
 
 COORDINATOR_PROMPT = """\
