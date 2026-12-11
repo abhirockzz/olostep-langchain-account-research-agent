@@ -101,8 +101,8 @@ export function ActivityFeed({ stream, stopped }: { stream: AnyStream; stopped: 
   const done = subagents.filter((s) => s.status !== "running").length;
   const finished = !stream.isLoading;
 
-  // While a run starts, the server connects to Olostep's MCP server and the agent plans its
-  // first step, which takes several seconds: show that instead of an empty page.
+  // While a run starts, the agent decides its first step, which takes a few seconds:
+  // show that instead of an empty page.
   const starting = !finished && searches.length === 0 && subagents.length === 0;
   if (finished && searches.length === 0 && subagents.length === 0) return null;
 
@@ -114,7 +114,7 @@ export function ActivityFeed({ stream, stopped }: { stream: AnyStream; stopped: 
     : finished
     ? [query && `searched "${query}"`, `researched ${subagents.length} companies`].filter(Boolean).join(" · ")
     : starting
-    ? "starting the agent and connecting to Olostep's MCP server…"
+    ? "starting the agent…"
     : subagents.length === 0
     ? "finding companies…"
     : `researched ${done} of ${subagents.length} companies`;
