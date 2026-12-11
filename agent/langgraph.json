@@ -4,6 +4,9 @@
   "graphs": {
     "account_research": "./account_research/graph.py:make_graph"
   },
+  "http": {
+    "app": "./account_research/app.py:app"
+  },
   "env": ".env",
   "python_version": "3.12"
 }

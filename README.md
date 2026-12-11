@@ -160,8 +160,9 @@ The script prints each step as it happens, then the results and the credits used
 
 ## How it's built
 
-- **Olostep through MCP.** `graph.py` connects to the hosted server at `https://mcp.olostep.com/mcp` with LangChain's [`MCPAdapter`](https://docs.langchain.com/oss/python/langchain/mcp), using your Olostep key as a bearer token. There's no Olostep wrapper code: the tools and their descriptions come from the server.
-- **Graph factory.** `langgraph.json` points to `make_graph`, an async context manager. It connects to Olostep only for real runs, and returns the same graph without tools when the server just reads its schema. See [Rebuild graph at runtime](https://docs.langchain.com/langsmith/graph-rebuild).
+- **Olostep through MCP.** `olostep.py` connects to the hosted server at `https://mcp.olostep.com/mcp` with LangChain's [`MCPAdapter`](https://docs.langchain.com/oss/python/langchain/mcp), using your Olostep key as a bearer token. There's no Olostep wrapper code: the tools and their descriptions come from the server.
+- **Tools discovered once, at startup.** Discovering the tools takes a few seconds, so `app.py` does it when the Agent Server starts (a lifespan hook, set under `http` in `langgraph.json`), and every run reuses them. If Olostep can't be reached, the server doesn't start. Each tool call still opens its own MCP session, so a dropped connection only fails the calls in flight at that moment.
+- **Graph factory.** `langgraph.json` points to `make_graph`, an async context manager. It gives the agent Olostep's tools only for real runs, and returns the same graph without tools when the server just reads its schema. See [Rebuild graph at runtime](https://docs.langchain.com/langsmith/graph-rebuild).
 - **Coordinator and subagent.** The coordinator only has `search_web` and the built-in `task` tool. `company_researcher` only has `create_map` and `scrape_website`, and returns one `Account` through its own `response_format`. The coordinator returns an `AccountList`.
 - **Structured output.** The final result is in the thread state at `structured_response`. The UI reads it from `stream.values`.
 - **Streaming UI.** `useStream` from [`@langchain/react`](https://docs.langchain.com/oss/python/deepagents/frontend/overview) gives the coordinator's tool calls (`stream.toolCalls`), one snapshot per researcher (`stream.subagents`), and each researcher's own tool calls (`useToolCalls(stream, subagent)`). The browser talks to `http://localhost:2024` directly, since `langgraph dev` allows cross-origin requests.
@@ -176,6 +177,7 @@ The script prints each step as it happens, then the results and the credits used
 ## Troubleshooting
 
 - **`KeyError: 'OLOSTEP_API_KEY'`.** The key is missing from `agent/.env`. Check the file, and if you're running a script, make sure you included `--env-file .env`.
+- **The agent server stops at startup with "Couldn't load Olostep's tools".** It couldn't reach Olostep's MCP server, or `OLOSTEP_API_KEY` is missing. Check `agent/.env` and your network, then start it again. (A wrong key doesn't stop the server: Olostep only checks it when a tool is called.)
 - **The page shows "Something went wrong" as soon as you click Research.** The web app can't reach the agent server. Check that the first terminal is still running and shows `http://127.0.0.1:2024`.
 - **The search finds fewer than 3 companies.** You'll see a note above the results. Try describing what those companies do, the way they'd say it on their homepage, or paste a list of domains instead.
 - **Olostep says you're out of credits.** Check your balance in the [Olostep dashboard](https://www.olostep.com/dashboard/).
@@ -184,10 +186,12 @@ The script prints each step as it happens, then the results and the credits used
 
 ```
 agent/                         Python agent, run with uv
-├── langgraph.json             points the Agent Server at make_graph
+├── langgraph.json             points the Agent Server at make_graph and the startup hook
 ├── .env.example               OPENAI_API_KEY, OLOSTEP_API_KEY, optional MODEL
 ├── account_research/
-│   ├── graph.py               MCP connection, tool allowlists, create_deep_agent
+│   ├── olostep.py             discovers Olostep's MCP tools once
+│   ├── app.py                 startup hook that loads them before the server takes runs
+│   ├── graph.py               tool allowlists, create_deep_agent
 │   ├── prompts.py             coordinator and researcher prompts
 │   └── schema.py              structured output (Account, AccountList)
 ├── scripts/                   smoke_mcp.py, run_test.py
